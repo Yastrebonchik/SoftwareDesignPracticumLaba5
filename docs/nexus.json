@@ -1,0 +1,20 @@
+[
+  {
+    "repository": "notes-releases",
+    "path": "/2-local-133c5f410827/app.jar",
+    "sizeBytes": 27403309,
+    "sha256": "5e2b301853f933e57a7c14f63ecc1b6990329683dc6f5e0f30e3aa54fffcae7a"
+  },
+  {
+    "repository": "notes-releases",
+    "path": "/2-local-133c5f410827/SHA256SUMS",
+    "sizeBytes": 154,
+    "sha256": "097eb67306a3c6b4220afa270b9e3c1245c05f492ee1f3f15602921e2d7f15cf"
+  },
+  {
+    "repository": "notes-releases",
+    "path": "/2-local-133c5f410827/deploy.tar.gz",
+    "sizeBytes": 2182,
+    "sha256": "5531393d39efb5eaedca82555f5ce75bd8a653536aad50189de7834deb28fedd"
+  }
+]

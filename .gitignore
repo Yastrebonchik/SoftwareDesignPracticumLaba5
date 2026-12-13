@@ -1,0 +1,11 @@
+.env
+/ci/.state/
+/ci/.plugins/
+/app/target/
+__pycache__/
+*.retry
+*.log
+.idea/
+.vscode/
+/ci/compose.override.yaml
+/result.json

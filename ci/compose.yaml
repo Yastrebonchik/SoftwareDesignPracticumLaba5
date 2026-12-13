@@ -1,0 +1,89 @@
+name: devops-lab5
+services:
+  sonar-db:
+    image: postgres:17-alpine@sha256:cc4e2396139bef278ab10859a6c70354cdf388d845381a01ca0aadce12f104c0
+    environment:
+      POSTGRES_DB: sonar
+      POSTGRES_USER: sonar
+      POSTGRES_PASSWORD: ${SONAR_DB_PASSWORD:?}
+    volumes:
+      - sonar-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "sonar"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+  notes-db:
+    image: postgres:17-alpine@sha256:cc4e2396139bef278ab10859a6c70354cdf388d845381a01ca0aadce12f104c0
+    environment:
+      POSTGRES_DB: notes
+      POSTGRES_USER: notes
+      POSTGRES_PASSWORD: ${NOTES_DB_PASSWORD:?}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "notes"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - notes-db:/var/lib/postgresql/data
+
+  sonar:
+    image: sonarqube:community@sha256:94ee8e7807f7eabc591eb00000a71d6d4e13327e631a3af0cd9b8abe2d3d6be6
+    depends_on:
+      sonar-db:
+        condition: service_healthy
+    environment:
+      SONAR_JDBC_URL: jdbc:postgresql://sonar-db:5432/sonar
+      SONAR_JDBC_USERNAME: sonar
+      SONAR_JDBC_PASSWORD: ${SONAR_DB_PASSWORD:?}
+      SONAR_WEB_JAVAOPTS: -Xms96m -Xmx320m
+      SONAR_CE_JAVAOPTS: -Xms96m -Xmx320m
+      SONAR_SEARCH_JAVAOPTS: -Xms256m -Xmx256m
+    ports: ["127.0.0.1:19000:9000"]
+    volumes:
+      - sonar-data:/opt/sonarqube/data
+      - sonar-extensions:/opt/sonarqube/extensions
+
+  nexus:
+    image: sonatype/nexus3:latest@sha256:d5e0b54ba060e7ccacc70948498e845a18899810de82fd6e461c4ce7af22b490
+    environment:
+      INSTALL4J_ADD_VM_PARAMS: -Xms256m -Xmx768m -XX:MaxDirectMemorySize=256m -Djava.util.prefs.userRoot=/nexus-data/javaprefs
+    ports: ["127.0.0.1:18081:8081"]
+    volumes:
+      - nexus-data:/nexus-data
+
+  target:
+    build: ./target
+    depends_on:
+      notes-db:
+        condition: service_healthy
+    ports: ["127.0.0.1:18083:8080"]
+    volumes:
+      - ./.state/host-key:/run/host-key:ro
+      - ./.state/jenkins/deploy-key.pub:/run/deploy-key.pub:ro
+      - notes-app:/opt/notes
+
+  jenkins:
+    build: .
+    image: devops-lab5-jenkins:local
+    group_add: ["${LAB_GID:-1000}"]
+    environment:
+      JAVA_OPTS: -Djenkins.install.runSetupWizard=false -Xms96m -Xmx384m
+      LAB_REPO: "${LAB_REPO:-}"
+      LAB_BRANCH: ${LAB_BRANCH:-lab5}
+      MAVEN_OPTS: -Xmx384m -XX:ActiveProcessorCount=2
+    ports: ["127.0.0.1:18080:8080"]
+    volumes:
+      - jenkins-home:/var/jenkins_home
+      - ./init.groovy:/var/jenkins_home/init.groovy.d/10-lab.groovy:ro
+      - ./.state/jenkins:/run/lab-secrets:ro
+
+volumes:
+  sonar-db:
+  notes-db:
+  sonar-data:
+  sonar-extensions:
+  nexus-data:
+  jenkins-home:
+  notes-app:

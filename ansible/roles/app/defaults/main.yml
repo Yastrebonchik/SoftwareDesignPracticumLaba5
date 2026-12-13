@@ -1,0 +1,2 @@
+app_jar_src: "{{ playbook_dir }}/../release/app.jar"
+app_port: 8080

@@ -1,0 +1,16 @@
+- name: Deploy Notes API
+  hosts: appservers
+  gather_facts: false
+  pre_tasks:
+    - name: Wait for SSH
+      ansible.builtin.wait_for_connection:
+        timeout: 120
+
+    - name: Check Java runtime
+      ansible.builtin.command: java -version
+      changed_when: false
+      register: java_runtime
+      failed_when: java_runtime.rc != 0 or 'version "21.' not in java_runtime.stderr
+
+  roles:
+    - app

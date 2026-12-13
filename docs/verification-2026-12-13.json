@@ -1,0 +1,32 @@
+{
+  "checkedAt": "2026-12-13T14:09:18+00:00",
+  "release": "3-local-133c5f410827",
+  "notes-build": {
+    "number": 3,
+    "result": "SUCCESS",
+    "tests": {
+      "passCount": 5,
+      "failCount": 0,
+      "skipCount": 0
+    },
+    "allureArtifact": "app/target/allure-report/index.html",
+    "sonarQualityGate": "OK"
+  },
+  "notes-deploy": [
+    {
+      "number": 3,
+      "result": "SUCCESS",
+      "startedBy": "Started by upstream project \"notes-build\" build number 3",
+      "ansible": "target                     : ok=11   changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0"
+    },
+    {
+      "number": 4,
+      "result": "SUCCESS",
+      "startedBy": "Started by user lab-admin",
+      "ansible": "target                     : ok=10   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0"
+    }
+  ],
+  "nexusSha256": "5e2b301853f933e57a7c14f63ecc1b6990329683dc6f5e0f30e3aa54fffcae7a",
+  "installedSha256": "5e2b301853f933e57a7c14f63ecc1b6990329683dc6f5e0f30e3aa54fffcae7a",
+  "health": "UP"
+}
